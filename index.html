@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<title>Mapa Mental Avanzado - Derecho Mercantil</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+body, html {
+  margin: 0; padding: 0; height: 100%;
+  font-family: Arial, sans-serif;
+  background-color: #f4f6f9;
+  overflow: auto;
+}
+#container {
+  width: 100%; height: 900px;
+  overflow: auto;
+  background: white;
+  position: relative;
+}
+svg {
+  width: 100%; height: 900px;
+  background: white;
+}
+.node circle {
+  stroke-width: 3px;
+  cursor: pointer;
+}
+.node text {
+  font-size: 12px;
+  fill: #000;
+  font-weight: normal;
+  cursor: pointer;
+}
+.link {
+  fill: none;
+  stroke: #95a5a6;
+  stroke-width: 2px;
+}
+/* Botones de zoom */
+.zoom-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: #34495e;
+  color: white;
+  border: none;
+  font-size: 18px;
+  padding: 6px 12px;
+  margin-left: 5px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.zoom-btn:hover { background: #2c3e50; }
+</style>
+</head>
+<body>
+<div id="container">
+  <button id="zoom_in" class="zoom-btn">+</button>
+  <button id="zoom_out" class="zoom-btn">-</button>
+  <svg>
+    <g id="mindmap"></g>
+  </svg>
+</div>
+
+<script>
+const data = {
+  name: "DERECHO MERCANTIL",
+  color: "#34495e",
+  children: [
+    { name: "Naturaleza Jurídica", color: "#1f77b4", children: [
+      { name: "Rama del Derecho privado con autonomía normativa.", color: "#aec7e8" },
+      { name: "Regula actos de comercio, comerciantes y auxiliares.", color: "#aec7e8" },
+      { name: "Características:", color: "#aec7e8", children: [
+        { name: "Dinamismo económico", color: "#c6dbef" },
+        { name: "Profesionalidad", color: "#c6dbef" },
+        { name: "Autonomía en la regulación mercantil", color: "#c6dbef" },
+        { name: "Adaptabilidad a tratados internacionales", color: "#c6dbef" }
+      ]},
+      { name: "Conceptos relacionados: empresa, empresario, actividad comercial habitual", color: "#aec7e8" }
+    ]},
+    { name: "Utilidad", color: "#2ca02c", children: [
+      { name: "Proporciona seguridad jurídica en las transacciones comerciales.", color: "#98df8a" },
+      { name: "Regula la actividad empresarial y protege a los comerciantes.", color: "#98df8a" },
+      { name: "Facilita intercambio económico y financiero.", color: "#98df8a" },
+      { name: "Permite la organización de sociedades mercantiles y órganos de control.", color: "#98df8a" },
+      { name: "Garantiza mecanismos de resolución de conflictos (arbitraje, mediación, tribunales).", color: "#98df8a" }
+    ]},
+    { name: "Ramas del Derecho Mercantil", color: "#9467bd", children: [
+      { name: "Derecho societario: constitución, organización y disolución de sociedades.", color: "#c5b0d5" },
+      { name: "Derecho cambiario: regulación de títulos de crédito (letra de cambio, pagaré, cheque).", color: "#c5b0d5" },
+      { name: "Derecho bancario y financiero: operaciones bancarias y regulación de instituciones de crédito.", color: "#c5b0d5" },
+      { name: "Derecho bursátil: operaciones en mercados de valores y obligaciones de emisores.", color: "#c5b0d5" },
+      { name: "Derecho concursal: procedimientos de insolvencia y quiebra.", color: "#c5b0d5" },
+      { name: "Propiedad industrial: marcas, patentes, diseños industriales.", color: "#c5b0d5" },
+      { name: "Derecho marítimo y transporte: contratos de transporte, seguros marítimos.", color: "#c5b0d5" },
+      { name: "Comercio electrónico: regulación de transacciones digitales y contratos electrónicos.", color: "#c5b0d5" }
+    ]},
+    { name: "Disposiciones aplicables", color: "#d62728", children: [
+      { name: "Código de Comercio: regula actos de comercio, obligaciones de comerciantes y sociedades.", color: "#ff9896" },
+      { name: "Ley de Comercio Exterior: regula importaciones, exportaciones, medidas arancelarias y no arancelarias.", color: "#ff9896" },
+      { name: "Jerarquía normativa:", color: "#ff9896", children: [
+        { name: "Constitución", color: "#fcbba1" },
+        { name: "Tratados internacionales", color: "#fcbba1" },
+        { name: "Leyes mercantiles", color: "#fcbba1" },
+        { name: "Reglamentos", color: "#fcbba1" },
+        { name: "Usos y costumbres mercantiles", color: "#fcbba1" }
+      ]}
+    ]},
+    { name: "Sujetos del Derecho Mercantil", color: "#ff7f0e", children: [
+      { name: "Comerciantes: personas físicas o morales que realizan actos de comercio de manera habitual.", color: "#ffbb78" },
+      { name: "Obligaciones: registro mercantil, contabilidad, publicidad de actos societarios.", color: "#ffbb78" },
+      { name: "Auxiliares del comerciante: participan en actos comerciales sin ser comerciantes:", color: "#ffbb78", children: [
+        { name: "Factores", color: "#fcd9b1" },
+        { name: "Dependientes", color: "#fcd9b1" },
+        { name: "Comisionistas", color: "#fcd9b1" },
+        { name: "Corredores públicos", color: "#fcd9b1" }
+      ]}
+    ]},
+    { name: "Instituciones", color: "#17becf", children: [
+      { name: "Internacionales:", color: "#9edae5", children: [
+        { name: "OMC: normas de comercio internacional, solución de controversias.", color: "#d4f1f9" },
+        { name: "OMPI: protección de propiedad intelectual industrial.", color: "#d4f1f9" },
+        { name: "ICC: arbitraje y autorregulación comercial global.", color: "#d4f1f9" }
+      ]},
+      { name: "Nacionales (México):", color: "#9edae5", children: [
+        { name: "Registro Público de Comercio", color: "#d4f1f9" },
+        { name: "Registro Nacional de Valores", color: "#d4f1f9" },
+        { name: "Comisión Nacional Bancaria y de Valores (CNBV)", color: "#d4f1f9" }
+      ]}
+    ]}
+  ]
+};
+
+const width = window.innerWidth;
+const height = 1200;
+const radius = 420;
+
+const svg = d3.select("svg");
+const g = d3.select("#mindmap");
+
+// Zoom tipo Google Maps
+const zoom = d3.zoom()
+  .scaleExtent([0.5,3])
+  .on("zoom", (event) => {
+    g.attr("transform", event.transform);
+  });
+svg.call(zoom);
+
+const tree = d3.tree().size([2*Math.PI, radius]);
+const root = d3.hierarchy(data);
+root.children.forEach(collapse);
+
+function collapse(d){
+  if(d.children){ d._children=d.children; d._children.forEach(collapse); d.children=null; }
+}
+
+function update(source){
+  const treeData = tree(root);
+  const nodes = treeData.descendants();
+  const links = treeData.links();
+
+  const link = g.selectAll(".link").data(links, d=>d.target.data.name);
+  link.join(
+    enter=>enter.append("path")
+      .attr("class","link")
+      .attr("d", d3.linkRadial().angle(d=>d.x).radius(d=>d.y)),
+    update=>update.transition().duration(300)
+      .attr("d", d3.linkRadial().angle(d=>d.x).radius(d=>d.y)),
+    exit=>exit.remove()
+  );
+
+  const node = g.selectAll(".node").data(nodes, d=>d.data.name);
+  const nodeEnter = node.enter()
+    .append("g")
+    .attr("class","node")
+    .attr("transform", d=>`rotate(${d.x*180/Math.PI-90}) translate(${d.y},0)`)
+    .on("click", (event,d)=>{
+      if(d.children){ d._children=d.children; d.children=null; }
+      else{ d.children=d._children; d._children=null; }
+      update(d);
+    });
+
+  nodeEnter.append("circle")
+    .attr("r", 8)
+    .attr("fill", d=>d.data.color?d.data.color:"#2c3e50");
+
+  nodeEnter.append("text")
+    .attr("dy","0.31em")
+    .attr("x", d=>(d.x>Math.PI/2 && d.x<3*Math.PI/2)? -12 : 12)
+    .attr("text-anchor", d=>(d.x>Math.PI/2 && d.x<3*Math.PI/2)? "end" : "start")
+    .attr("transform", d=>(d.x>Math.PI/2 && d.x<3*Math.PI/2)?"rotate(180)":"")
+    .text(d=>d.data.name)
+    .call(wrap, 140);
+
+  node.transition().duration(300)
+    .attr("transform", d=>`rotate(${d.x*180/Math.PI-90}) translate(${d.y},0)`);
+
+  node.select("text").text(d=>d.data.name);
+  node.exit().remove();
+}
+
+function wrap(text,width){
+  text.each(function(){
+    const text=d3.select(this);
+    const words=text.text().split(/\s+/).reverse();
+    let word,line=[],lineNumber=0;
+    const lineHeight=1.1;
+    const y=text.attr("y")||0;
+    const dy=parseFloat(text.attr("dy"))||0;
+    let tspan=text.text(null).append("tspan")
+      .attr("x",text.attr("x"))
+      .attr("y",y)
+      .attr("dy",dy+"em");
+    while(word=words.pop()){
+      line.push(word);
+      tspan.text(line.join(" "));
+      if(tspan.node().getComputedTextLength()>width){
+        line.pop();
+        tspan.text(line.join(" "));
+        line=[word];
+        tspan=text.append("tspan")
+          .attr("x",text.attr("x"))
+          .attr("y",y)
+          .attr("dy",++lineNumber*lineHeight+dy+"em")
+          .text(word);
+      }
+    }
+  });
+}
+
+// Inicializamos mapa
+update(root);
+
+// Botones de zoom
+d3.select("#zoom_in").on("click", ()=>{ svg.transition().duration(300).call(zoom.scaleBy,1.2); });
+d3.select("#zoom_out").on("click", ()=>{ svg.transition().duration(300).call(zoom.scaleBy,0.8); });
+</script>
+</body>
+</html>
